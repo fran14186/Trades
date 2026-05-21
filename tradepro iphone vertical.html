@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TradePro">
+    <meta name="theme-color" content="#0f172a">
+    <title>TradePro - Trading App</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        :root {
+            --primary: #378add;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(180deg, var(--card-bg) 0%, rgba(30,41,59,0.8) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: rgba(55,138,221,0.1);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.6rem;
+            border-radius: 0.3rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:active {
+            background: rgba(55,138,221,0.2);
+            color: var(--primary);
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 0.3rem;
+            overflow-x: auto;
+            padding: 0.5rem 1rem;
+            background: rgba(0,0,0,0.2);
+            flex-shrink: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tabs::-webkit-scrollbar {
+            height: 2px;
+        }
+
+        .tabs::-webkit-scrollbar-thumb {
+            background: rgba(148,163,184,0.5);
+        }
+
+        .tab {
+            padding: 0.4rem 0.8rem;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 0.3rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab:active {
+            background: rgba(55,138,221,0.1);
+            color: var(--primary);
+        }
+
+        .tab.active {
+            background: rgba(55,138,221,0.2);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* CONTENT */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: rgba(148,163,184,0.3);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* METRICS */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric {
+            background: linear-gradient(135deg, rgba(55,138,221,0.15), rgba(34,197,94,0.08));
+            border: 1px solid rgba(55,138,221,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+        }
+
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 0.2rem;
+        }
+
+        .metric-change {
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .metric-change.positive {
+            color: var(--success);
+        }
+
+        .metric-change.negative {
+            color: var(--danger);
+        }
+
+        /* CARD */
+        .card {
+            background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(30,41,59,0.4));
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            margin: 0.5rem 0;
+        }
+
+        /* TABLE */
+        .table-scroll {
+            overflow-x: auto;
+            border-radius: 0.4rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        th {
+            background: rgba(55,138,221,0.1);
+            padding: 0.5rem 0.4rem;
+            text-align: left;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.5rem 0.4rem;
+            border-bottom: 1px solid rgba(51,65,85,0.3);
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 0.5rem 0.8rem;
+            background: rgba(55,138,221,0.1);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 0.4rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:active {
+            background: rgba(55,138,221,0.2);
+            border-color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary:active {
+            opacity: 0.9;
+        }
+
+        /* FORMS */
+        input, select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background: rgba(15,23,42,0.6);
+            border: 1px solid var(--border);
+            border-radius: 0.4rem;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(55,138,221,0.2);
+        }
+
+        /* BADGE */
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.3rem;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .badge-win {
+            background: rgba(34,197,94,0.2);
+            color: var(--success);
+        }
+
+        .badge-loss {
+            background: rgba(239,68,68,0.2);
+            color: var(--danger);
+        }
+
+        .badge-open {
+            background: rgba(251,146,60,0.2);
+            color: #fb923c;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            top: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .modal-content {
+            background: linear-gradient(180deg, var(--card-bg) 0%, rgba(30,41,59,0.9) 100%);
+            border-top: 1px solid var(--border);
+            border-radius: 1rem 1rem 0 0;
+            padding: 1rem;
+            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        /* NOTIFICATION */
+        .notification {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: #fff;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { 
+                transform: translateX(-50%) translateY(100%);
+                opacity: 0;
+            }
+            to { 
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* STATS */
+        .stat-box {
+            background: rgba(55,138,221,0.1);
+            border-left: 3px solid var(--primary);
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-value {
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* RESPONSIVE */
+        @media (min-width: 600px) {
+            .metrics {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .title {
+                font-size: 1.5rem;
+            }
+
+            .metric-value {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">📊 TradePro</div>
+            <div class="header-icons">
+                <button class="icon-btn" onclick="refreshData()">🔄</button>
+                <button class="icon-btn" onclick="openSettings()">⚙️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('dashboard')">📈 Dashboard</button>
+        <button class="tab" onclick="switchTab('trades')">📝 Ops</button>
+        <button class="tab" onclick="switchTab('analytics')">🤖 IA</button>
+        <button class="tab" onclick="switchTab('portfolio')">💼 Cartera</button>
+        <button class="tab" onclick="switchTab('stats')">📊 Stats</button>
+        <button class="tab" onclick="switchTab('alerts')">🔔 Alertas</button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+        <!-- DASHBOARD -->
+        <div class="page active" id="dashboard">
+            <div class="title">Dashboard</div>
+            <div class="subtitle">Tu desempeño hoy</div>
+
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-label">💰 Balance</div>
+                    <div class="metric-value">$12,450</div>
+                    <div class="metric-change positive">+8.5%</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">🎯 Win Rate</div>
+                    <div class="metric-value">62.5%</div>
+                    <div class="metric-change positive">28/45</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">📈 Hoy</div>
+                    <div class="metric-value">+$1,240</div>
+                    <div class="metric-change positive">Ganancia</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">⚠️ Drawdown</div>
+                    <div class="metric-value">-12.3%</div>
+                    <div class="metric-change negative">Máx</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📊 Equity Curve</div>
+                <div class="chart-container">
+                    <canvas id="equityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Últimas Operaciones</div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Activo</th>
+                                <th>Tipo</th>
+                                <th>P&L</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>EUR/USD</td>
+                                <td>LONG</td>
+                                <td style="color: var(--success);">+$225</td>
+                                <td><span class="badge badge-win">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td>BTC/USD</td>
+                                <td>LONG</td>
+                                <td style="color: var(--success);">+$850</td>
+                                <td><span class="badge badge-win">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td>GBP/USD</td>
+                                <td>SHORT</td>
+                                <td style="color: var(--danger);">-$120</td>
+                                <td><span class="badge badge-loss">✗</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRADES -->
+        <div class="page" id="trades">
+            <div class="title">Mis Operaciones</div>
+            <div class="subtitle">Registro completo</div>
+
+            <button class="btn btn-primary" onclick="openAddTrade()">➕ Nueva Operación</button>
+
+            <div class="card" style="margin-top: 0.75rem;">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Activo</th>
+                                <th>P&L</th>
+                                <th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#001</td>
+                                <td>BTC/USD</td>
+                                <td style="color: var(--success);">+$850</td>
+                                <td style="color: var(--success);">+2.00%</td>
+                            </tr>
+                            <tr>
+                                <td>#002</td>
+                                <td>EUR/USD</td>
+                                <td style="color: var(--success);">+$225</td>
+                                <td style="color: var(--success);">+0.82%</td>
+                            </tr>
+                            <tr>
+                                <td>#003</td>
+                                <td>ETH/USD</td>
+                                <td style="color: var(--danger);">-$175</td>
+                                <td style="color: var(--danger);">-3.11%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div class="page" id="analytics">
+            <div class="title">Análisis IA</div>
+            <div class="subtitle">Recomendaciones automáticas</div>
+
+            <div class="stat-box" style="border-left-color: #06b6d4;">
+                🤖 Tu trading muestra fortalezas en operaciones cortas. Patrón detectado en EUR/USD.
+            </div>
+
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-label">📌 Patrón</div>
+                    <div class="metric-value" style="font-size: 1rem;">Media Móvil</div>
+                    <div class="metric-change positive">72%</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">⭐ Mejor</div>
+                    <div class="metric-value" style="font-size: 1rem;">EUR/USD</div>
+                    <div class="metric-change positive">68%</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">🕐 Hora</div>
+                    <div class="metric-value" style="font-size: 1rem;">08:00-12:00</div>
+                    <div class="metric-change positive">Vol↑</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">⚖️ Ratio</div>
+                    <div class="metric-value" style="font-size: 1rem;">1:2.5</div>
+                    <div class="metric-change positive">Ideal</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💡 Recomendaciones</div>
+                <div class="stat-box" style="border-left-color: var(--success);">
+                    <div class="stat-label">✅ Fortaleza</div>
+                    <div style="font-size: 0.8rem;">Gestión de riesgo 1:2.5</div>
+                </div>
+                <div class="stat-box" style="border-left-color: #f59e0b; margin-bottom: 0;">
+                    <div class="stat-label">⚠️ Mejora</div>
+                    <div style="font-size: 0.8rem;">Operar en horas de volatilidad</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PORTFOLIO -->
+        <div class="page" id="portfolio">
+            <div class="title">Cartera</div>
+            <div class="subtitle">Posiciones actuales</div>
+
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-label">Capital Inicial</div>
+                    <div class="metric-value">$10,000</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Capital Actual</div>
+                    <div class="metric-value">$12,450</div>
+                    <div class="metric-change positive">+24.5%</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Posiciones</div>
+                    <div class="metric-value">3</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Exposición</div>
+                    <div class="metric-value">45%</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Posiciones Abiertas</div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Activo</th>
+                                <th>Tipo</th>
+                                <th>Entrada</th>
+                                <th>P&L</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>BTC/USD</td>
+                                <td>LONG</td>
+                                <td>42500</td>
+                                <td style="color: var(--success);">+$300</td>
+                            </tr>
+                            <tr>
+                                <td>ETH/USD</td>
+                                <td>LONG</td>
+                                <td>2250</td>
+                                <td style="color: var(--success);">+$60</td>
+                            </tr>
+                            <tr>
+                                <td>EUR/USD</td>
+                                <td>SHORT</td>
+                                <td>1.0920</td>
+                                <td style="color: var(--success);">+$245</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="page" id="stats">
+            <div class="title">Estadísticas</div>
+            <div class="subtitle">Métricas avanzadas</div>
+
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-label">Sharpe</div>
+                    <div class="metric-value">1.85</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">ROI</div>
+                    <div class="metric-value">24.5%</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Profit Factor</div>
+                    <div class="metric-value">3.2</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Expectativa</div>
+                    <div class="metric-value">+$145</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📊 Distribución P&L</div>
+                <div class="chart-container">
+                    <canvas id="pnlChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Métrica</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Total P&L</td>
+                                <td style="color: var(--success);">+$3,850</td>
+                            </tr>
+                            <tr>
+                                <td>Ganadoras</td>
+                                <td style="color: var(--success);">28 (62%)</td>
+                            </tr>
+                            <tr>
+                                <td>Perdedoras</td>
+                                <td style="color: var(--danger);">17 (38%)</td>
+                            </tr>
+                            <tr>
+                                <td>Ganancia Prom</td>
+                                <td style="color: var(--success);">+$137.5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALERTS -->
+        <div class="page" id="alerts">
+            <div class="title">Alertas</div>
+            <div class="subtitle">Sistema de notificaciones</div>
+
+            <button class="btn btn-primary" onclick="openAddAlert()">➕ Nueva Alerta</button>
+
+            <div class="card" style="margin-top: 0.75rem;">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Activo</th>
+                                <th>Valor</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🔴 Precio</td>
+                                <td>BTC</td>
+                                <td>$42,000</td>
+                                <td><span class="badge badge-open">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td>📊 Vol</td>
+                                <td>EUR/USD</td>
+                                <td>1M</td>
+                                <td><span class="badge badge-open">✓</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="tradeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>➕ Nueva Operación</span>
+            <button class="close-btn" onclick="closeModal('tradeModal')">✕</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Activo</label>
+            <input type="text" placeholder="EUR/USD" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <select required>
+                <option>LONG</option>
+                <option>SHORT</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Entrada</label>
+            <input type="number" step="0.00001" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Stop Loss</label>
+            <input type="number" step="0.00001" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Take Profit</label>
+            <input type="number" step="0.00001" required>
+        </div>
+        <button class="btn btn-primary" onclick="saveTrade()">✓ Guardar</button>
+    </div>
+</div>
+
+<div class="modal" id="alertModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>🔔 Nueva Alerta</span>
+            <button class="close-btn" onclick="closeModal('alertModal')">✕</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <select required>
+                <option>Precio</option>
+                <option>Volumen</option>
+                <option>Volatilidad</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Activo</label>
+            <input type="text" placeholder="EUR/USD" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Valor</label>
+            <input type="number" step="0.01" required>
+        </div>
+        <button class="btn btn-primary" onclick="saveAlert()">✓ Crear</button>
+    </div>
+</div>
+
+<div class="modal" id="settingsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>⚙️ Configuración</span>
+            <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Moneda</label>
+            <select>
+                <option>USD</option>
+                <option>EUR</option>
+                <option>ARS</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Capital Inicial</label>
+            <input type="number" value="10000">
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">✓ Guardar</button>
+        <button class="btn btn-primary" onclick="backup()" style="margin-top: 0.5rem; background: rgba(34,197,94,0.8);">💾 Respaldar</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let currentTab = 'dashboard';
+let trades = JSON.parse(localStorage.getItem('trades')) || [];
+
+function switchTab(tab) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    
+    document.getElementById(tab)?.classList.add('active');
+    event.target.classList.add('active');
+    currentTab = tab;
+    
+    setTimeout(() => {
+        if (tab === 'dashboard') initEquityChart();
+        if (tab === 'stats') initPnlChart();
+    }, 100);
+}
+
+function initEquityChart() {
+    const ctx = document.getElementById('equityChart');
+    if (!ctx || ctx.chart) return;
+    
+    ctx.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7'],
+            datasets: [{
+                label: 'Equity',
+                data: [10000, 10450, 10320, 10850, 11200, 11850, 12450],
+                borderColor: '#378add',
+                backgroundColor: 'rgba(55, 138, 221, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 2,
+                pointRadius: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.2)' } },
+                x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function initPnlChart() {
+    const ctx = document.getElementById('pnlChart');
+    if (!ctx || ctx.chart) return;
+    
+    ctx.chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['$0-100', '$100-250', '$250-500', '$500+'],
+            datasets: [
+                { label: 'Ganancias', data: [5, 8, 10, 5], backgroundColor: 'rgba(34, 197, 94, 0.7)' },
+                { label: 'Pérdidas', data: [3, 2, 1, 0], backgroundColor: 'rgba(239, 68, 68, 0.7)' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+            scales: {
+                y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.2)' } },
+                x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function openAddTrade() {
+    document.getElementById('tradeModal').classList.add('active');
+}
+
+function openAddAlert() {
+    document.getElementById('alertModal').classList.add('active');
+}
+
+function openSettings() {
+    document.getElementById('settingsModal').classList.add('active');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function saveTrade() {
+    showNotification('✓ Operación guardada');
+    closeModal('tradeModal');
+}
+
+function saveAlert() {
+    showNotification('✓ Alerta creada');
+    closeModal('alertModal');
+}
+
+function saveSettings() {
+    showNotification('✓ Configuración guardada');
+    closeModal('settingsModal');
+}
+
+function backup() {
+    showNotification('💾 Datos respaldados');
+}
+
+function refreshData() {
+    showNotification('🔄 Actualizando...');
+}
+
+function showNotification(msg) {
+    const notif = document.createElement('div');
+    notif.className = 'notification';
+    notif.textContent = msg;
+    document.body.appendChild(notif);
+    setTimeout(() => notif.remove(), 1500);
+}
+
+window.addEventListener('load', () => {
+    initEquityChart();
+    showNotification('👋 Bienvenido a TradePro');
+});
+</script>
+
+</body>
+</html>
